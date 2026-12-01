@@ -4,7 +4,7 @@
 using namespace std;
  
 class Stack {
- private : 
+private :      
     int stack[100];
     int n = 100;
     int top = -1;
