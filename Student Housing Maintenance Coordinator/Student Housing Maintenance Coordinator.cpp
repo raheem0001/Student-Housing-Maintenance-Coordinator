@@ -4,11 +4,11 @@
 using namespace std;
  
 class Stack {
-public:
+ private : 
     int stack[100];
     int n = 100;
     int top = -1;
-
+public:
     // check if the stack is empty
     bool isEmpty() {
         return top == -1;
