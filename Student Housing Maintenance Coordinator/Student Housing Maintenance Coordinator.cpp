@@ -2,7 +2,19 @@
 #include <iostream>
 #include <string>
 using namespace std;
- 
+
+struct DormRoom {
+    int roomNumber; //room number
+    string building; //bulding name
+    int openRequests; //number of active (uncompleted) maintenance requests for the room
+};
+
+struct MaintenanceRequest {
+    int requestID; //unique key for BST lookup/sorting and queue/stack tracking 
+    int roomNumber; //link the request back to DormRoom in the linked list
+    string issueDescription; //the problem
+    string status; //completed or Pending 
+};
 class Stack {
 private:      
     int stack[100];
