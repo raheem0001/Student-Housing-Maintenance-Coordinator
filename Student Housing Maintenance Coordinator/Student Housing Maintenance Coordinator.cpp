@@ -1,6 +1,7 @@
  
 #include <iostream>
 #include <string>
+#include<vector>
 using namespace std;
 
 struct DormRoom {
@@ -78,6 +79,20 @@ public:
         }
     };
 };
+void insertionSortRooms(vector<DormRoom>& rooms) { // // Pass by reference to sort the original vector directly
+    int n = rooms.size(); // Get the total number of rooms
+    for (int i = 1; i < n; i++) {//start from the second room
+        DormRoom key = rooms[i]; // Store the current room to place it in the right position
+        int j = i - 1; // Index of the previous room to compare backwards
+        // Shift rooms with fewer open requests to the right (descending order)
+        while (j >= 0 && rooms[j].openRequests < key.openRequests) {
+            rooms[j + 1] = rooms[j]; // Move the smaller element one position to the right
+            j--; // Move backwards to check the next room 
+        }
+
+        rooms[j + 1] = key; // Insert the current room into its correct sorted position
+    }
+}
 int main() {
     return 0;
 }
