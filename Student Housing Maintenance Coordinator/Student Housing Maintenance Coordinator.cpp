@@ -79,6 +79,81 @@ public:
         }
     };
 };
+// One room in the list
+struct Room {
+    int number = 0;         // room number
+    string studentname;     // student's name
+    Room* next = NULL;      // points to the next room
+};
+
+// The class that manages the list of rooms
+class RoomList {
+private:
+    Room* head = NULL;      // the first room (NULL means no rooms yet)
+
+public:
+    // Add a room to the end of the list
+    void addRoom(int num, string studentname) {
+        Room* newRoom = new Room;
+        newRoom->number = num;
+        newRoom->studentname = studentname;
+        newRoom->next = NULL;
+
+        // If the list is empty, this room is the first one
+        if (head == NULL) {
+            head = newRoom;
+            return;
+        }
+
+        // Otherwise, go to the last room and connect the new one after it
+        Room* temp = head;
+        while (temp->next != NULL) {
+            temp = temp->next;
+        }
+        temp->next = newRoom;
+    }
+
+    // Print all the rooms
+    void showRooms() {
+        Room* temp = head;
+        while (temp != NULL) {
+            printf("Room %d - %s\n", temp->number, temp->studentname.c_str());
+            temp = temp->next;
+        }
+    }
+
+    // Find a room by its number
+    // Returns the room if found, or NULL if not
+    Room* findRoom(int num) {
+        Room* temp = head;
+        while (temp != NULL) {
+            if (temp->number == num) {
+                return temp;
+            }
+            temp = temp->next;
+        }
+        return NULL;
+    }
+
+    // Delete all rooms and free the memory
+    // This runs automatically when the object is destroyed
+    ~RoomList() {
+        Room* temp = head;
+        while (temp != NULL) {
+            Room* next = temp->next;   // save the next room first
+            delete temp;               // delete the current room
+            temp = next;
+        }
+        head = NULL;
+    }
+};
+
+// Remove any leftover characters from the input (like letters)
+void clearInput() {
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF) {
+    }
+}
 void insertionSortRooms(vector<DormRoom>& rooms) { // // Pass by reference to sort the original vector directly
     int n = rooms.size(); // Get the total number of rooms
     for (int i = 1; i < n; i++) {//start from the second room
