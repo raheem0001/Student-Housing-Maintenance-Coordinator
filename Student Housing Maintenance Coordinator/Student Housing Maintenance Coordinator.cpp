@@ -264,6 +264,23 @@ public:
 
 };
 
+// node of BST
+struct RequestNode {
+    MaintenanceRequest data;
+    RequestNode* left;
+    RequestNode* right;
+
+    RequestNode(MaintenanceRequest request) {
+        data = request;
+        left = nullptr;
+        right = nullptr;
+    }
+};
+
+
+
+
+
 int main() {
     return 0;
 }
