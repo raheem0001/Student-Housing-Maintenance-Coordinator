@@ -409,6 +409,17 @@ int treeHeight(RequestNode* root) {
     return rightHeight + 1;
 }
 
+// delete the whole tree
+void deleteTree(RequestNode* root) {
+    if (root == nullptr) {
+        return;
+    }
+
+    deleteTree(root->left);
+    deleteTree(root->right);
+    delete root;
+}
+
 
 
 
