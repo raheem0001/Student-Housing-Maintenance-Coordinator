@@ -393,6 +393,21 @@ int countRequests(RequestNode* root) {
         + countRequests(root->right);
 }
 
+// calculate height
+int treeHeight(RequestNode* root) {
+    if (root == nullptr) {
+        return 0;
+    }
+
+    int leftHeight = treeHeight(root->left);
+    int rightHeight = treeHeight(root->right);
+
+    if (leftHeight > rightHeight) {
+        return leftHeight + 1;
+    }
+
+    return rightHeight + 1;
+}
 
 
 
