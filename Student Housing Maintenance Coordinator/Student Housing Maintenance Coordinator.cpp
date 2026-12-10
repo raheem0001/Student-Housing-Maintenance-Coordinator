@@ -5,9 +5,11 @@
 using namespace std;
 
 struct DormRoom {
-    int roomNumber; //room number
+    int roomNumber = 0; //room number
     string building; //bulding name
-    int openRequests; //number of active (uncompleted) maintenance requests for the room
+    int openRequests;//number of active (uncompleted) maintenance requests for the room
+    string studentname;     // student's name
+    DormRoom* next = NULL;      // points to the next room
 };
 
 struct MaintenanceRequest {
@@ -46,13 +48,16 @@ public:
         }
     }
     // remove an element from the stack
-    void pop() {
+    int pop() {
         if (isEmpty()) {
             cout << "Stack Underflow\n";
+            return -1;
         }
         else {
-            cout << stack[top] << " popped from stack\n";
+            int val = stack[top];
+            cout << val << " popped from stack\n";
             top--;
+            return val;
         }
     }
     // return the top element of the stack
@@ -80,23 +85,16 @@ public:
     };
 };
 // One room in the list
-struct Room {
-    int number = 0;         // room number
-    string studentname;     // student's name
-    Room* next = NULL;      // points to the next room
-};
 
 // The class that manages the list of rooms
 class RoomList {
 private:
-    Room* head = NULL;      // the first room (NULL means no rooms yet)
+    DormRoom* head = NULL;      // the first room (NULL means no rooms yet)
 
 public:
     // Add a room to the end of the list
-    void addRoom(int num, string studentname) {
-        Room* newRoom = new Room;
-        newRoom->number = num;
-        newRoom->studentname = studentname;
+    void addRoom(DormRoom room) {
+        DormRoom* newRoom = new DormRoom(room);
         newRoom->next = NULL;
 
         // If the list is empty, this room is the first one
@@ -106,28 +104,94 @@ public:
         }
 
         // Otherwise, go to the last room and connect the new one after it
-        Room* temp = head;
+        DormRoom* temp = head;
         while (temp->next != NULL) {
             temp = temp->next;
         }
         temp->next = newRoom;
     }
 
-    // Print all the rooms
-    void showRooms() {
-        Room* temp = head;
-        while (temp != NULL) {
-            printf("Room %d - %s\n", temp->number, temp->studentname.c_str());
+    // Delete a room from the linked list by its room number
+    void deleteRoom(int roomNum) {
+        // If the list is empty, nothing can be deleted
+        if (head == NULL) {
+            return;
+        }
+
+        // Case 1: The room to delete is the first node (head)
+        if (head->roomNumber == roomNum) {
+            DormRoom* toDelete = head; // Save pointer to the current head
+            head = head->next;         // Move head to the second node
+            delete toDelete;           // Free the memory of the deleted room
+            return;
+        }
+
+        // Case 2: Search for the node right before the target room
+        DormRoom* temp = head;
+        while (temp->next != NULL && temp->next->roomNumber != roomNum) {
             temp = temp->next;
+        }
+
+        // If the target room was found in the list
+        if (temp->next != NULL) {
+            DormRoom* toDelete = temp->next; // Save pointer to the target node
+            temp->next = toDelete->next;     // Bypass the target node in the chain
+            delete toDelete;                 // Free the memory of the deleted room
+        }
+    }
+
+    // Print details of all rooms currently stored in the linked list
+    void displayAll() {
+        // Check if the list has no rooms
+        if (head == NULL) {
+            cout << "No rooms registered.\n";
+            return;
+        }
+
+        // Start from the head and print each room's details
+        DormRoom* temp = head;
+        while (temp != NULL) {
+            cout << "Room " << temp->roomNumber
+                << " | Building: " << temp->building
+                << " | Open Requests: " << temp->openRequests << "\n";
+            temp = temp->next; // Advance to the next room node
+        }
+    }
+
+    // Count and return the total number of rooms in the linked list
+    int getSize() {
+        int count = 0;          // Counter to track the number of nodes
+        DormRoom* temp = head;  // Start from the first room
+
+        // Traverse the entire list and increment the counter for each node
+        while (temp != NULL) {
+            count++;
+            temp = temp->next;
+        }
+
+        return count;
+    }
+
+    // Copy all room records from the linked list into a dynamic array for sorting
+    void copyToArray(DormRoom* arr) {
+        int i = 0;              // Array index tracker
+        DormRoom* temp = head;  // Start from the head of the list
+
+        // Loop through every node in the linked list
+        while (temp != NULL) {
+            arr[i] = *temp;        // Copy the room struct values into the array element
+            arr[i].next = NULL;    // Detach the pointer so the array copy does not point into the list
+            i++;                   // Move to the next array index
+            temp = temp->next;     // Move to the next linked list node
         }
     }
 
     // Find a room by its number
     // Returns the room if found, or NULL if not
-    Room* findRoom(int num) {
-        Room* temp = head;
+    DormRoom* findRoom(int num) {
+        DormRoom* temp = head;
         while (temp != NULL) {
-            if (temp->number == num) {
+            if (temp->roomNumber == num) {
                 return temp;
             }
             temp = temp->next;
@@ -138,9 +202,9 @@ public:
     // Delete all rooms and free the memory
     // This runs automatically when the object is destroyed
     ~RoomList() {
-        Room* temp = head;
+        DormRoom* temp = head;
         while (temp != NULL) {
-            Room* next = temp->next;   // save the next room first
+            DormRoom* next = temp->next;   // save the next room first
             delete temp;               // delete the current room
             temp = next;
         }
@@ -154,8 +218,10 @@ void clearInput() {
     while ((c = getchar()) != '\n' && c != EOF) {
     }
 }
-void insertionSortRooms(vector<DormRoom>& rooms) { // // Pass by reference to sort the original vector directly
-    int n = rooms.size(); // Get the total number of rooms
+
+// Sort an array of DormRoom structs in descending order based on openRequests
+void insertionSortRooms(DormRoom* rooms, int n) {
+    // Start from the second element (index 1) assuming the first element is already sorted
     for (int i = 1; i < n; i++) {//start from the second room
         DormRoom key = rooms[i]; // Store the current room to place it in the right position
         int j = i - 1; // Index of the previous room to compare backwards
@@ -181,11 +247,13 @@ class queue {
 private:
     node* front;
     node* rear;
+    int count;
 public:
     //constructor initialize an empty queue
     queue() {
         front = nullptr;
         rear = nullptr;
+        count = 0;
     }
     //adds a new request to the queue 
     void enqueue(int id) {
@@ -203,11 +271,11 @@ public:
             rear->next = newnode;  //connects to the new node
             rear = newnode;        //updates rear to point to the new last node
         }
-        cout << "request added succesfuly !" << endl;
+        count++; // Increment the total number of elements in the queue
     }
     // remove the first request in the queue 
 
-    void dequeue() {
+    int dequeue() {
 
         //check if the queue is empty
         if (front == nullptr) {
@@ -216,7 +284,7 @@ public:
         }
 
         node* temp = front; //saves the address of the first node
-        cout << "removed request" << front->data << endl;
+        int removedID = front->data; // Store the request ID before deleting the node
         front = front->next;  //moves front to the next data
 
         //check if the queue became empty
@@ -225,24 +293,29 @@ public:
             rear = nullptr; //resets rear because no nodes remain
         }
         delete temp;   // removed the node from the memory
+        count--;      // Decrement the queue size counter
+        return removedID; // Return the dequeued request ID
     }
 
-    // displays the first request
-
-    void showrequest() {
-
-        if (front == nullptr) {         // Checks if the queue is empty
-            cout << "Queue is empty!" << endl;
+    // Return the request ID at the front of the queue without removing it
+    int frontVal() {
+        // Return -1 if the queue has no pending requests
+        if (front == nullptr) {
+            return -1;
         }
-        else {
-            cout << "First Request: " << front->data << endl; // Displays the first request ID
-        }
+        return front->data; // Return the ID stored in the front node
     }
 
+    // Return the total number of requests currently waiting in the queue
+    int size() {
+        return count;
+    }
+    
     // checks if the queue contains no requests
     bool isEmpty() {
         return front == nullptr; // Returns true if the queue is empty
     }
+
     // display all requests in the queue
     void display() {
 
@@ -262,6 +335,13 @@ public:
         }
     }
 
+    // Destructor: free all remaining nodes in the queue to prevent memory leaks
+    ~queue() {
+        while (!isEmpty()) {
+            dequeue();
+        }
+    }
+
 };
 
 // node of BST
@@ -276,6 +356,12 @@ struct RequestNode {
         right = nullptr;
     }
 };
+
+class RequestBST {
+private:
+    RequestNode* root = nullptr; // Root pointer of the Binary Search Tree
+
+public:
 
 // insert a request
 RequestNode* insertRequest(RequestNode* root, MaintenanceRequest request) {
@@ -420,9 +506,239 @@ void deleteTree(RequestNode* root) {
     delete root;
 }
 
+// Insert a new request (returns false if ID already exists)
+bool insert(MaintenanceRequest req) {
+    if (searchRequest(root, req.requestID) != nullptr) {
+        return false;
+    }
+    root = insertRequest(root, req);
+    return true;
+}
 
+// Search for a request by ID and return pointer to its data (or nullptr)
+MaintenanceRequest* search(int reqID) {
+    RequestNode* found = searchRequest(root, reqID);
+    if (found == nullptr) {
+        return nullptr;
+    }
+    return &(found->data);
+}
 
+// Remove a request from the BST by ID
+void remove(int reqID) {
+    root = deleteRequest(root, reqID);
+}
 
+// Display requests sorted by ID (Inorder)
+void displayInorder() {
+    if (root == nullptr) {
+        cout << "No requests in tree.\n";
+        return;
+    }
+    inorderTraversal(root);
+}
+
+//  Display tree structure (Preorder)
+void displayPreorder() {
+    if (root == nullptr) {
+        cout << "No requests in tree.\n";
+        return;
+    }
+    preorderTraversal(root);
+}
+
+//  Destructor: free all BST nodes when RequestBST is destroyed
+~RequestBST() {
+    deleteTree(root);
+    root = nullptr;
+}
+};
+
+// Coordinates room management, request tracking, and repair history
+class MaintenanceCoordinator {
+private:
+    RoomList rooms;           // Linked list of all dorm rooms
+    queue pendingQueue;       // FIFO queue for incoming requests
+    RequestBST requestIndex;  // BST for fast request lookup by ID
+    Stack completedStack;     // LIFO stack for undo history
+
+public:
+    // Register a new dorm room if it does not already exist
+    void addRoom(int roomNum, const string& building) {
+        if (rooms.findRoom(roomNum) != nullptr) {
+            cout << "Room " << roomNum << " already exists.\n";
+            return;
+        }
+        DormRoom newRoom = { roomNum, building, 0 };
+        rooms.addRoom(newRoom);
+        cout << "Room " << roomNum << " added successfully.\n";
+    }
+
+    // Delete a room only if it has no active maintenance requests
+    void removeRoom(int roomNum) {
+        DormRoom* room = rooms.findRoom(roomNum);
+        if (room == nullptr) {
+            cout << "Room " << roomNum << " not found.\n";
+            return;
+        }
+        if (room->openRequests > 0) {
+            cout << "Cannot delete room with " << room->openRequests << " open requests.\n";
+            return;
+        }
+        rooms.deleteRoom(roomNum);
+        cout << "Room " << roomNum << " deleted successfully.\n";
+    }
+
+    // Display all registered dorm rooms
+    void displayAllRooms() {
+        rooms.displayAll();
+    }
+
+    // Log a new pending request in the BST, queue it, and increment room faults
+    void submitRequest(int reqID, int roomNum, const string& issue) {
+        DormRoom* room = rooms.findRoom(roomNum);
+        if (room == nullptr) {
+            cout << "Room " << roomNum << " does not exist.\n";
+            return;
+        }
+        MaintenanceRequest newReq = { reqID, roomNum, issue, "Pending" };
+        if (!requestIndex.insert(newReq)) {
+            cout << "Request id " << reqID << " already exists.\n";
+            return;
+        }
+        pendingQueue.enqueue(reqID);
+        room->openRequests++;
+        cout << "Request " << reqID << " queued for room " << roomNum << ".\n";
+    }
+
+    // Complete the next valid pending request in FIFO order
+    void processNextRequest() {
+        if (completedStack.isFull()) {
+            cout << "Completed repairs history is full.\n";
+            return;
+        }
+        while (!pendingQueue.isEmpty()) {
+            int reqID = pendingQueue.dequeue();
+            MaintenanceRequest* req = requestIndex.search(reqID);
+
+            // Process only if the request still exists and is still pending
+            if (req != nullptr && req->status == "Pending") {
+                req->status = "Completed";
+                completedStack.push(reqID);
+
+                DormRoom* room = rooms.findRoom(req->roomNumber);
+                if (room != nullptr && room->openRequests > 0) {
+                    room->openRequests--;
+                }
+                cout << "Completed request " << reqID << " (room " << req->roomNumber << ").\n";
+                return;
+            }
+        }
+        cout << "No pending requests in queue.\n";
+    }
+
+    // Revert the last completed repair back to pending (LIFO)
+    void undoLastRepair() {
+        while (!completedStack.isEmpty()) {
+            int reqID = completedStack.pop();
+            MaintenanceRequest* req = requestIndex.search(reqID);
+
+            // Re-queue only if the request still exists and is marked completed
+            if (req != nullptr && req->status == "Completed") {
+                req->status = "Pending";
+                pendingQueue.enqueue(reqID);
+                DormRoom* room = rooms.findRoom(req->roomNumber);
+                if (room != nullptr) {
+                    room->openRequests++;
+                }
+                cout << "Undid repair for request " << reqID << ".\nReturned to pending queue.\n";
+                return;
+            }
+        }
+        cout << "No completed repairs to undo.\n";
+    }
+
+    // Search for a request by ID and print its details
+    void searchRequest(int reqID) {
+        MaintenanceRequest* req = requestIndex.search(reqID);
+        if (req == nullptr) {
+            cout << "Request " << reqID << " not found.\n";
+            return;
+        }
+        cout << "Request id: " << reqID << "\n";
+        cout << "Room: " << req->roomNumber << "\n";
+        cout << "Status: " << req->status << "\n";
+        cout << "Issue: " << req->issueDescription << "\n";
+    }
+
+    // Update the issue description of an existing request
+    void updateRequest(int reqID, const string& newIssue) {
+        MaintenanceRequest* req = requestIndex.search(reqID);
+        if (req == nullptr) {
+            cout << "Request " << reqID << " not found.\n";
+            return;
+        }
+        req->issueDescription = newIssue;
+        cout << "Request " << reqID << " updated successfully.\n";
+    }
+
+    // Delete a request from the BST and update room fault count if it was pending
+    void deleteRequest(int reqID) {
+        MaintenanceRequest* req = requestIndex.search(reqID);
+        if (req == nullptr) {
+            cout << "Request " << reqID << " not found.\n";
+            return;
+        }
+        if (req->status == "Pending") {
+            DormRoom* room = rooms.findRoom(req->roomNumber);
+            if (room != nullptr && room->openRequests > 0) {
+                room->openRequests--;
+            }
+        }
+        requestIndex.remove(reqID);
+        cout << "Request " << reqID << " removed successfully.\n";
+    }
+
+    // Print all requests sorted by ID (Inorder) and by tree structure (Preorder)
+    void displayAllRequests() {
+        cout << "Requests sorted by ID (Inorder)\n";
+        requestIndex.displayInorder();
+        cout << "\nRequests tree structure (Preorder)\n";
+        requestIndex.displayPreorder();
+    }
+
+    // Copy rooms to an array, sort descending by open requests, and display ranking
+    void rankRoomsByFaults() {
+        int n = rooms.getSize();
+        if (n == 0) {
+            cout << "No rooms registered.\n";
+            return;
+        }
+        DormRoom* arr = new DormRoom[n];
+        rooms.copyToArray(arr);
+        insertionSortRooms(arr, n);
+
+        cout << "Rooms ranked by open requests\n";
+        for (int i = 0; i < n; i++) {
+            cout << i + 1 << ": Room " << arr[i].roomNumber
+                << "\nBuilding: " << arr[i].building
+                << "\nOpen Requests: " << arr[i].openRequests << "\n";
+        }
+        delete[] arr;
+    }
+
+    // Display current pending queue and completed stack summary
+    void inspectSystemStatus() {
+        cout << "Pending queue size: " << pendingQueue.size();
+        if (!pendingQueue.isEmpty()) {
+            cout << "\nNext to process: " << pendingQueue.frontVal();
+        }
+        cout << "\nCompleted stack size: " << completedStack.size();
+        if (!completedStack.isEmpty()) {
+            cout << "\nLast completed: " << completedStack.topVal();
+        }
+    }
+};
 
 
 int main() {
