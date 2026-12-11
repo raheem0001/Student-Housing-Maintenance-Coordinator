@@ -65,10 +65,10 @@ public:
 
         inorderTraversal(root->left);
 
-        cout << root->data.requestID << " "
-            << root->data.roomNumber << " "
-            << root->data.issueDescription << " "
-            << root->data.status << endl;
+        cout << "Request ID: " << root->data.requestID
+            << " | Room: " << root->data.roomNumber
+            << " | Issue: " << root->data.issueDescription
+            << " | Status: " << root->data.status << endl;
 
         inorderTraversal(root->right);
     }
@@ -79,10 +79,10 @@ public:
             return;
         }
 
-        cout << root->data.requestID << " "
-            << root->data.roomNumber << " "
-            << root->data.issueDescription << " "
-            << root->data.status << endl;
+        cout << "Request ID: " << root->data.requestID
+            << " | Room: " << root->data.roomNumber
+            << " | Issue: " << root->data.issueDescription
+            << " | Status: " << root->data.status << endl;
 
         preorderTraversal(root->left);
         preorderTraversal(root->right);
