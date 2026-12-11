@@ -24,8 +24,8 @@ int main() {
             cout << "Exiting...\n";
             break;
         }
-
-        if (role == 1) {
+        //Admin
+        if (role == 1)  {
             while (true) {
                 cout << "\nAdmin Menu\n";
                 cout << "1. Load Sample Data\n";
@@ -39,7 +39,6 @@ int main() {
 
                 int choice = readInt("Enter your choice: ");
                 int roomNum;
-                int reqID;
                 string building;
                 string issue;
 
@@ -105,6 +104,7 @@ int main() {
                 }
             }
         }
+        //Student
         else if (role == 2) {
             while (true) {
                 cout << "\nStudent Menu\n";

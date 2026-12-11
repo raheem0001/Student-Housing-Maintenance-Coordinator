@@ -215,7 +215,7 @@ public:
         if (!completedStack.isEmpty()) {
             cout << "\nLast completed: " << completedStack.topVal();
         }
-
+        
         cout << "\nPending queue contents:\n";
         pendingQueue.display();
 
@@ -232,7 +232,10 @@ public:
             cout << "Sample data is already loaded.\n";
             return;
         }
-
+        if (rooms.getSize() > 0 || nextReqID != 999) {
+            cout << "Load sample data before adding rooms or requests.\n";
+            return;
+        }
         addRoom(101, "Building A");
         addRoom(102, "Building A");
         addRoom(103, "Building A");
