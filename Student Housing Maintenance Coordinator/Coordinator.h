@@ -215,6 +215,15 @@ public:
         if (!completedStack.isEmpty()) {
             cout << "\nLast completed: " << completedStack.topVal();
         }
+
+        cout << "\nPending queue contents:\n";
+        pendingQueue.display();
+
+        cout << "\nCompleted stack contents:\n";
+        completedStack.display();
+
+        cout << "\nRequests in BST: " << requestIndex.countRequests();
+        cout << "\nBST height: " << requestIndex.treeHeight() << "\n";
     }
 
     // Add sample data to load for sample testing

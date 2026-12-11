@@ -44,6 +44,8 @@ public:
         return root;
     }
 
+
+
     // search for a request
     RequestNode* searchRequest(RequestNode* root, int requestID) {
         if (root == nullptr || root->data.requestID == requestID) {
@@ -166,6 +168,14 @@ public:
         deleteTree(root->left);
         deleteTree(root->right);
         delete root;
+    }
+
+    int countRequests() {
+        return countRequests(root);
+    }
+
+    int treeHeight() {
+        return treeHeight(root);
     }
 
     // Insert a new request (returns false if ID already exists)
