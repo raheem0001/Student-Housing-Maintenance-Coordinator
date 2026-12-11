@@ -1,7 +1,5 @@
- 
 #include <iostream>
 #include <string>
-#include<vector>
 using namespace std;
 
 struct DormRoom {
@@ -280,7 +278,7 @@ public:
         //check if the queue is empty
         if (front == nullptr) {
             cout << "queue is empty" << endl;
-            return;
+            return -1;
         }
 
         node* temp = front; //saves the address of the first node
@@ -561,6 +559,7 @@ private:
     queue pendingQueue;       // FIFO queue for incoming requests
     RequestBST requestIndex;  // BST for fast request lookup by ID
     Stack completedStack;     // LIFO stack for undo history
+    int nextReqID = 0;        //counter for the request ID
 
 public:
     // Register a new dorm room if it does not already exist
@@ -595,13 +594,14 @@ public:
     }
 
     // Log a new pending request in the BST, queue it, and increment room faults
-    void submitRequest(int reqID, int roomNum, const string& issue) {
+    void submitRequest(int roomNum, const string& issue) {
         DormRoom* room = rooms.findRoom(roomNum);
         if (room == nullptr) {
             cout << "Room " << roomNum << " does not exist.\n";
             return;
         }
-        MaintenanceRequest newReq = { reqID, roomNum, issue, "Pending" };
+        int reqID = ++nextReqID;
+        MaintenanceRequest newReq = { reqID,roomNum, issue, "Pending" };
         if (!requestIndex.insert(newReq)) {
             cout << "Request id " << reqID << " already exists.\n";
             return;
@@ -742,6 +742,126 @@ public:
 
 
 int main() {
-    return 0;
+    MaintenanceCoordinator coordinator;
+    int choice;
+    while (true) {
+        cout << "   Maintenance Coordinator Menu\n\n";
+        cout << "Choose from the menu\n";
+        cout << "1. Add Room\n";
+        cout << "2. Remove Room\n";
+        cout << "3. Display All Rooms\n";
+        cout << "4. Submit Maintenance Request\n";
+        cout << "5. Process Next Request\n";
+        cout << "6. Undo Last Repair\n";
+        cout << "7. Search Request by ID\n";
+        cout << "8. Update Request Issue\n";
+        cout << "9. Delete Request\n";
+        cout << "10. Display All Requests\n";
+        cout << "11. Rank Rooms by Active Problems\n";
+        cout << "12. Inspect System Status\n";
+        cout << "0. Exit\n";
+        cout << "ENTER YOUR CHOICE.\n";
+        if (!(cin >> choice)) {
+            cin.clear();
+            clearInput();
+            cout << "Invalid Input Please Enter a Number From 0 to 12.\n";
+            continue;
+        }
+        if (choice == 0) {
+            cout << "Exiting....\n ";
+            break;
+        }
+        int roomNum, reqID;
+        string building, issue;
+        switch (choice) {
+        case 1:
+            cout << "Enter Room Number: ";
+            cin >> roomNum;
+            cout << "Enter Bulding Name: ";
+            getline(cin >> ws, building);
+            coordinator.addRoom(roomNum, building);
+            break;
+            
+        case 2:
+            cout << "Enter Room Number to remove: ";
+            cin >> roomNum;
+            coordinator.removeRoom(roomNum);
+            break;
+
+        case 3:
+            coordinator.displayAllRooms();
+            break;
+            
+        case 4:
+            cout << "Enter Room Number: ";
+            cin >> roomNum;
+            cout << "Please enter your problem ";
+            getline(cin >> ws, issue);
+            coordinator.submitRequest(roomNum, issue);
+                break;
+
+        case 5:
+            coordinator.processNextRequest();
+            break;
+
+        case 6: 
+            coordinator.undoLastRepair();
+            break;
+
+        case 7:
+            cout << "Please Enter  Request ID: ";
+            cin >> reqID;
+            coordinator.searchRequest(reqID);
+            break;
+
+        case 8:
+            cout << "Enter the Request id to update: ";
+            cin >> reqID;
+            cout << "Enter The New Problem Description: ";
+            getline(cin >> ws, issue);
+            coordinator.updateRequest(reqID, issue);
+            break;
+
+        case 9:
+            cout << "Enter Request ID to delete: ";
+            cin >> reqID;
+            coordinator.deleteRequest(reqID);
+            break;
+            
+        case 10:
+            coordinator.displayAllRequests();
+            break;
+
+        case 11:
+            coordinator.rankRoomsByFaults();
+            break;
+
+        case 12:
+            coordinator.inspectSystemStatus();
+            cout << "\n";
+            break;
+            
+        default:
+            cout << "Invalid Choice Please enter a number from 0 to 12.\n";
+            continue;
+        }
+        int nextAction;
+        while (true) {
+            cout << "1. Return to main menu\n";
+            cout << "0. Exit\n";
+        
+        if (cin >> nextAction && (nextAction == 1 || nextAction == 0)) {
+            break;
+        }
+        cin.clear();
+        clearInput();
+        cout << "Invalid input please enter 1 or 0 \n";
+
+    }
+    if (nextAction == 0) {
+        cout << "Exiting....\n";
+        break;
+    }
 }
- 
+return 0;
+}
