@@ -563,6 +563,10 @@ private:
 public:
     // Register a new dorm room if it does not already exist
     void addRoom(int roomNum, const string& building) {
+        if (roomNum <= 0) {
+            cout << "Invalid room number. Must be greater than 0.\n";
+            return;
+        }
         if (rooms.findRoom(roomNum) != nullptr) {
             cout << "Room " << roomNum << " already exists.\n";
             return;
@@ -738,19 +742,20 @@ public:
         }
     }
 };
+
+// Safely prompt the user and validate integer input to prevent input stream failures
 int readInt(const string& prompt) {
-    int val;
+    int val; // Stores the valid integer entered by the user
     while (true) {
-        cout << prompt;
-        if (cin >> val) {
-            return val;
+        cout << prompt; // Display the prompt message
+        if (cin >> val) { // Check if cin successfully extracted a valid integer
+            return val;   // Return the validated integer and exit the loop
         }
-        cin.clear();
-        clearInput();
+        cin.clear();      // Reset the error state flags on cin caused by non-numeric input
+        clearInput();     // Discard leftover invalid characters from the input buffer
         cout << "Invalid input. Please enter a valid number.\n";
     }
 }
-
 int main() {
     MaintenanceCoordinator coordinator;
     int choice;
