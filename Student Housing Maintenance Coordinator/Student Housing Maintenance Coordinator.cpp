@@ -785,7 +785,7 @@ int main() {
         string building, issue;
         switch (choice) {
         case 1:
-            choice = readInt("Enter Room Number: ");
+            roomNum = readInt("Enter Room Number: ");
             cout << "Enter Bulding Name: ";
             getline(cin >> ws, building);
             coordinator.addRoom(roomNum, building);
