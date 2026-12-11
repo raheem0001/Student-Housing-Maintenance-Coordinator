@@ -17,7 +17,7 @@ private:
     queue pendingQueue;       // FIFO queue for incoming requests
     RequestBST requestIndex;  // BST for fast request lookup by ID
     Stack completedStack;     // LIFO stack for undo history
-    int nextReqID = 0;        //counter for the request ID
+    int nextReqID = 999;        //counter for the request ID
 
 public:
     // Register a new dorm room if it does not already exist
@@ -70,7 +70,7 @@ public:
         }
         pendingQueue.enqueue(reqID);
         room->openRequests++;
-        cout << "Request " << reqID << " queued for room " << roomNum << ".\n";
+        cout << "Request ID:  " << reqID << " queued for room " << roomNum << ".\n";
     }
 
     // Complete the next valid pending request in FIFO order
@@ -144,19 +144,34 @@ public:
         cout << "Request " << reqID << " updated successfully.\n";
     }
 
-    // Delete a request from the BST and update room fault count if it was pending
+    // Delete a pending request from the queue and the BST
     void deleteRequest(int reqID) {
+        // Find the request in the BST
         MaintenanceRequest* req = requestIndex.search(reqID);
         if (req == nullptr) {
             cout << "Request " << reqID << " not found.\n";
             return;
         }
-        if (req->status == "Pending") {
-            DormRoom* room = rooms.findRoom(req->roomNumber);
-            if (room != nullptr && room->openRequests > 0) {
-                room->openRequests--;
-            }
+
+        // Only pending requests can be deleted
+        if (req->status != "Pending") {
+            cout << "Only pending requests can be deleted.\n";
+            return;
         }
+
+        // Remove the request from the queue
+        if (!pendingQueue.removeByID(reqID)) {
+            cout << "Request " << reqID << " was not found in the pending queue.\n";
+            return;
+        }
+
+        // Find the room and update its open request count
+        DormRoom* room = rooms.findRoom(req->roomNumber);
+        if (room != nullptr && room->openRequests > 0) {
+            room->openRequests--;
+        }
+
+        // Remove the request from the BST
         requestIndex.remove(reqID);
         cout << "Request " << reqID << " removed successfully.\n";
     }

@@ -65,6 +65,41 @@ public:
         return removedID; // Return the dequeued request ID
     }
 
+    // Remove a request from the queue by its ID
+    bool removeByID(int id) {
+        node* current = front;
+        node* previous = nullptr;
+
+        while (current != nullptr && current->data != id)  // Find the request in the queue
+        {
+            previous = current;
+            current = current->next;
+        }
+
+        if (current == nullptr)// Stop if the request is not in the queue
+        {
+            return false;
+        }
+
+        if (previous == nullptr) // Move the front to the next request
+        {
+            front = current->next;
+        }
+        else 
+        {
+            previous->next = current->next;
+        }
+
+        if (current == rear) // Move the rear to the previous request
+        {
+            rear = previous;
+        }
+        // Delete the request and update the queue size
+        delete current;
+        count--;
+        return true;
+    }
+
     // Return the request ID at the front of the queue without removing it
     int frontVal() {
         // Return -1 if the queue has no pending requests
