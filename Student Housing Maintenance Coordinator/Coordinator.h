@@ -18,6 +18,7 @@ private:
     RequestBST requestIndex;  // BST for fast request lookup by ID
     Stack completedStack;     // LIFO stack for undo history
     int nextReqID = 999;        //counter for the request ID
+    bool sampleDataLoaded = false; // choese data to sample test
 
 public:
     // Register a new dorm room if it does not already exist
@@ -215,4 +216,44 @@ public:
             cout << "\nLast completed: " << completedStack.topVal();
         }
     }
+
+    // Add sample data to load for sample testing
+    void loadSampleData() {
+        if (sampleDataLoaded) {
+            cout << "Sample data is already loaded.\n";
+            return;
+        }
+
+        addRoom(101, "Building A");
+        addRoom(102, "Building A");
+        addRoom(103, "Building A");
+        addRoom(104, "Building A");
+        addRoom(105, "Building A");
+        addRoom(106, "Building B");
+        addRoom(107, "Building B");
+        addRoom(108, "Building B");
+        addRoom(109, "Building B");
+        addRoom(110, "Building B");
+
+        submitRequest(101, "Broken light");
+        submitRequest(102, "Leaking tap");
+        submitRequest(103, "Broken door handle");
+        submitRequest(104, "Window does not close");
+        submitRequest(105, "Damaged desk");
+        submitRequest(106, "Power Supply need rabair");
+        submitRequest(107, "Water heater is not working");
+        submitRequest(108, "Ceiling paint is peeling");
+        submitRequest(109, "Drawer is stuck");
+        submitRequest(110, "Bathroom pipe is leaking");
+        submitRequest(101, "Room light is flickering");
+        submitRequest(102, "Broken chair");
+        submitRequest(103, "Door lock is stuck");
+        submitRequest(104, "Sink is blocked");
+        submitRequest(105, "Wall needs repair");
+
+        sampleDataLoaded = true;
+        cout << "Sample data loaded.\n";
+    }
+
+
 };

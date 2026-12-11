@@ -6,7 +6,7 @@ using namespace std;
 
 class Stack {
 private:
-    int stack[100];
+    int stack[100] = {};
     int n = 100;
     int top = -1;
 public:
