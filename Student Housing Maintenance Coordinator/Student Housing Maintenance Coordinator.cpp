@@ -6,7 +6,6 @@ struct DormRoom {
     int roomNumber = 0; //room number
     string building; //bulding name
     int openRequests;//number of active (uncompleted) maintenance requests for the room
-    string studentname;     // student's name
     DormRoom* next = NULL;      // points to the next room
 };
 
@@ -739,7 +738,18 @@ public:
         }
     }
 };
-
+int readInt(const string& prompt) {
+    int val;
+    while (true) {
+        cout << prompt;
+        if (cin >> val) {
+            return val;
+        }
+        cin.clear();
+        clearInput();
+        cout << "Invalid input. Please enter a valid number.\n";
+    }
+}
 
 int main() {
     MaintenanceCoordinator coordinator;
@@ -775,16 +785,14 @@ int main() {
         string building, issue;
         switch (choice) {
         case 1:
-            cout << "Enter Room Number: ";
-            cin >> roomNum;
+            choice = readInt("Enter Room Number: ");
             cout << "Enter Bulding Name: ";
             getline(cin >> ws, building);
             coordinator.addRoom(roomNum, building);
             break;
             
         case 2:
-            cout << "Enter Room Number to remove: ";
-            cin >> roomNum;
+            roomNum = readInt("Enter Room Number to remove: ");
             coordinator.removeRoom(roomNum);
             break;
 
@@ -793,8 +801,7 @@ int main() {
             break;
             
         case 4:
-            cout << "Enter Room Number: ";
-            cin >> roomNum;
+            roomNum = readInt("Enter Room Number: ");
             cout << "Please enter your problem ";
             getline(cin >> ws, issue);
             coordinator.submitRequest(roomNum, issue);
@@ -809,22 +816,19 @@ int main() {
             break;
 
         case 7:
-            cout << "Please Enter  Request ID: ";
-            cin >> reqID;
+            reqID = readInt("Please Enter Request ID: ");
             coordinator.searchRequest(reqID);
             break;
 
         case 8:
-            cout << "Enter the Request id to update: ";
-            cin >> reqID;
+            reqID = readInt("Enter the Request ID to update: ");
             cout << "Enter The New Problem Description: ";
             getline(cin >> ws, issue);
             coordinator.updateRequest(reqID, issue);
             break;
 
         case 9:
-            cout << "Enter Request ID to delete: ";
-            cin >> reqID;
+            reqID = readInt("Enter Request ID to delete: ");
             coordinator.deleteRequest(reqID);
             break;
             
