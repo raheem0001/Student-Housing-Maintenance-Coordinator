@@ -42,6 +42,11 @@
 build/
 Build/
 build-*/
+**/Debug/
+**/Release/
+**/x64/
+**/Win32/
+**/.vs/
 
 # CMake generated files
 CMakeFiles/
@@ -56,6 +61,12 @@ compile_commands.json
 *.log
 *.bak
 *.swp
+*.tlog
+*.idb
+*.ipch
+*.recipe
+*.lastbuildstate
+*.obj.dt.*
 
 # vcpkg
 vcpkg_installed/
